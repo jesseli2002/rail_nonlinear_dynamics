@@ -1,7 +1,7 @@
 PitchforkOperator:
   base: OperatorTemplate
   equations:
-    - "d/dt * x = r*x - x^3"
+    - "d/dt * x = r*x - x**3"
   variables:
     x: variable(1.0)
     r: 1.0

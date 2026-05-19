@@ -33,11 +33,9 @@ ode = ODESystem.from_yaml(
         "duff/PitchforkOperator/x": 0.0,
         "duff/PitchforkOperator/r": 1.0,
     },
-    # Initial integration settings.
-    #
-    # Since we start exactly at an equilibrium, the initial trajectory will
-    # be constant. That is fine here: we deliberately want the trivial branch.
-    NMX=20000,
+    # NMX: maximum number of continuation steps for the initial integration.
+    # NPR: save a solution point every NPR steps (controls output density).
+    NMX=2000,
     NPR=100,
 )
 
@@ -62,51 +60,33 @@ alpha_sols, alpha_cont = ode.run(
     starting_point="EP",
     name="alpha_trivial",
     bidirectional=True,
-    # Continue in r.
+    # ICP: the "free" parameter AUTO varies along the branch — here, r.
     ICP="duff/PitchforkOperator/r",
-    # Continue through r = 0.
-    # The pitchfork point is expected around r = 0.
+    # RL0, RL1: lower and upper bounds on the free parameter r.
     RL0=-3.0,
     RL1=3.0,
-    # Stationary solution continuation.
+    # IPS=1: steady-state (equilibrium) continuation.
+    #   Other values select periodic orbit continuation, time integration, etc.
     IPS=1,
-    # Detect limit points.
-    ILP=1,
-    # Detect bifurcations/special points.
-    # This is important because we want AUTO to label the pitchfork point
-    # as a branch point, probably BP1.
+    # ISP=2: detect and label all special points (branch points, Hopf points,
+    #   limit points). This is what lets us find and switch at BP1 later.
     ISP=2,
-    # Normal continuation, no branch switching yet.
+    # ISW=1: normal continuation along the current branch, no switching.
     ISW=1,
-    # Standard numerical settings.
-    NTST=100,
-    NCOL=4,
-    IAD=3,
-    IPLT=0,
-    NBC=0,
-    NINT=0,
+    # NMX: maximum number of continuation steps.
     NMX=8000,
-    NPR=20,
-    MXBF=20,
-    IID=2,
-    ITMX=40,
-    ITNW=40,
-    NWTN=12,
-    JAC=0,
-    EPSL=1e-7,
-    EPSU=1e-7,
-    EPSS=1e-5,
-    # Small initial step size helps resolve the branch point near r = 0.
+    # DS: initial step size in pseudo-arclength along the branch.
+    # DSMIN, DSMAX: bounds on the adaptive step size.
+    # Small DS here helps AUTO resolve the branch point near r = 0 accurately.
     DS=1e-3,
     DSMIN=1e-9,
     DSMAX=2e-2,
-    IADS=1,
-    THL={},
-    THU={},
-    # Ask AUTO to mark r=0 as a user point as well.
-    # This helps us verify that the continuation passed through the
-    # expected bifurcation location.
+    # UZR: user-defined "label" points — AUTO will mark and save a solution
+    #   whenever the free parameter passes through these values.
+    #   Here we mark r = 0 so we can verify the branch point location.
     UZR={"duff/PitchforkOperator/r": 0.0},
+    # STOP: conditions that cause AUTO to stop early. Empty dict means no
+    #   early stopping; AUTO runs until NMX steps or the RL bounds are hit.
     STOP={},
 )
 
@@ -148,43 +128,18 @@ branch_sols, branch_cont = ode.run(
     starting_point="BP1",
     name="alpha_branch",
     bidirectional=True,
-    # Continue in the same parameter, r.
     ICP="duff/PitchforkOperator/r",
     RL0=-3.0,
-    RL1=1.0,
-    # Still equilibrium continuation.
+    RL1=3.0,
     IPS=1,
-    # Branch switching.
+    # ISW=-1: branch-switch. Instead of continuing along the branch that
+    #   contains BP1, AUTO jumps onto the bifurcating branch at that point.
     ISW=-1,
-    # Continue detecting special points.
-    ILP=1,
     ISP=2,
-    NTST=100,
-    NCOL=4,
-    IAD=3,
-    IPLT=0,
-    NBC=0,
-    NINT=0,
-    NMX=8000,
-    NPR=20,
-    MXBF=20,
-    IID=2,
-    ITMX=40,
-    ITNW=40,
-    NWTN=12,
-    JAC=0,
-    EPSL=1e-7,
-    EPSU=1e-7,
-    EPSS=1e-5,
-    # This may need adjustment.
-    # If the switched branch goes the wrong way or immediately fails,
-    # try DS=-1e-3.
+    NMX=20000,
     DS=1e-3,
     DSMIN=1e-9,
     DSMAX=2e-2,
-    IADS=1,
-    THL={},
-    THU={},
     UZR={"duff/PitchforkOperator/r": -1.0},
     STOP={},
 )
@@ -237,31 +192,13 @@ branch_sols_2, branch_cont_2 = ode.run(
     RL1=1.0,
     IPS=1,
     ISW=-1,
-    ILP=1,
     ISP=2,
-    NTST=100,
-    NCOL=4,
-    IAD=3,
-    IPLT=0,
-    NBC=0,
-    NINT=0,
     NMX=8000,
-    NPR=20,
-    MXBF=20,
-    IID=2,
-    ITMX=40,
-    ITNW=40,
-    NWTN=12,
-    JAC=0,
-    EPSL=1e-7,
-    EPSU=1e-7,
-    EPSS=1e-5,
+    # DS is negative here: this is how we ask AUTO to try stepping in the
+    # opposite initial direction, which typically gives the mirrored branch.
     DS=-1e-3,
     DSMIN=1e-9,
     DSMAX=2e-2,
-    IADS=1,
-    THL={},
-    THU={},
     UZR={"duff/PitchforkOperator/r": -1.0},
     STOP={},
 )
