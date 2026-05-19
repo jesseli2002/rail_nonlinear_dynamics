@@ -1,0 +1,46 @@
+# slip_coupled_oscillator.yaml
+
+SCO:
+  base: CircuitTemplate
+  nodes:
+    p: SCO_node
+
+
+SCO_node:
+  base: NodeTemplate
+  operators:
+    SCO_op: {}
+
+
+SCO_op:
+  base: OperatorTemplate
+
+  equations:
+    - "x' = x_dot"
+    - "x_dot' = -A * sat * u / (v * rho) - x"
+    - "phi' = phi_dot"
+    - "phi_dot' = -B * sat * w / (v * rho)"
+
+    - "u = -phi*v + x_dot"
+    - "w = lam*v*x + phi_dot"
+    - "rho = sqrt(u^2 + w^2 + eps)"
+    - "g = rho - rho^2/3 + rho^3/27"
+    - "sat = min(g, 1.0)"
+
+  variables:
+    x: output(0.01)
+    x_dot: variable(0.0)
+    phi: variable(0.01)
+    phi_dot: variable(0.0)
+
+    u: variable(0.0)
+    w: variable(0.0)
+    rho: variable(1.0)
+    g: variable(0.0)
+    sat: variable(0.0)
+
+    A: 1.0
+    B: 1.0
+    lam: 1.0
+    v: 1.0
+    eps: 1.0e-12
