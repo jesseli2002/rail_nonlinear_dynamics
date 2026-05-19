@@ -33,19 +33,22 @@ the branch point near alpha = 0, and then branch-switch from that point.
 from pycobi import ODESystem
 import matplotlib.pyplot as plt
 
+from dumb_dir_listing import AUTO_DIR
+from pathlib import Path
+
 # ============================================================
 # Step 1: Paths and model loading
 # ============================================================
 
-auto_dir = "/home/jli/auto-07p"
-working_dir = "/home/jli/nld/duffing_results"
-yaml_path = "/home/jli/nld/duffing/DuffingCircuit"
+PROJECT_DIR = Path(__file__).parent.resolve()
 
+working_dir = PROJECT_DIR / "working_dir"
+yaml_path = str(PROJECT_DIR) + "/duffing/DuffingCircuit"
 
 ode = ODESystem.from_yaml(
-    yaml_path,
-    auto_dir=auto_dir,
-    working_dir=working_dir,
+    str(yaml_path),
+    auto_dir=AUTO_DIR,
+    working_dir=str(working_dir),
     # Start exactly on the trivial equilibrium branch.
     #
     # x = 0 and v = 0 is an equilibrium for every alpha.

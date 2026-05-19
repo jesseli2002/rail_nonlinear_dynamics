@@ -1,0 +1,5 @@
+*
+!.gitignore
+
+# Set this directory to be where PyCoBi puts all its working files (working_dir)
+# to avoid cluttering elsewhere
