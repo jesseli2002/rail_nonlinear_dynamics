@@ -1,0 +1,23 @@
+# duffing.yaml
+
+DuffingOperator:
+  base: OperatorTemplate
+  equations:
+    - "d/dt * x = v"
+    - "d/dt * v = -delta*v - alpha*x - bet*x^3"
+  variables:
+    x: variable(1.0)
+    v: variable(0.0)
+    delta: 0.2
+    alpha: -1.0
+    bet: 1.0
+
+DuffingNode:
+  base: NodeTemplate
+  operators:
+    - /home/jli/nld/duffing/DuffingOperator
+
+DuffingCircuit:
+  base: CircuitTemplate
+  nodes:
+    duff: /home/jli/nld/duffing/DuffingNode

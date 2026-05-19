@@ -126,6 +126,7 @@ for v in V_VALUES:
 
     print(f"\nRunning {cont_name}...")
 
+    # Refer to auto07-p manual for what these variable names mean (Chapter 10, Description of AUTO-Constants)
     sco.run(
         name=cont_name,
         c="ivp",
@@ -192,6 +193,8 @@ for v in V_VALUES:
         f"sco_ivp_phi_vs_t_v_{safe_v}.png",
     )
 
+
+exit()
 
 # -----------------------------
 # 4. Optional: overlay x(t) for all v
