@@ -15,3 +15,5 @@ results
 
 # Dumb directory listing
 dumb_dir_listing.py
+
+__pycache__

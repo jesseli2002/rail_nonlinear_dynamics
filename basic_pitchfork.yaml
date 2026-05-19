@@ -1,0 +1,17 @@
+PitchforkOperator:
+  base: OperatorTemplate
+  equations:
+    - "d/dt * x = r*x - x^3"
+  variables:
+    x: variable(1.0)
+    r: 1.0
+
+PitchforkNode:
+  base: NodeTemplate
+  operators:
+    - PitchforkOperator
+
+PitchforkCircuit:
+  base: CircuitTemplate
+  nodes:
+    duff: PitchforkNode
