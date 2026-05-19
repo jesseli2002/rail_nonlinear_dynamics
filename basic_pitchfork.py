@@ -4,10 +4,14 @@ Goal: Create pitchfork diagram of basic equation x' = r*x - x^3
 AUTO follows one branch at a time. Therefore, to get the pitchfork in
 a more AUTO-style way, we first follow the trivial branch x = 0, detect
 the branch point near r = 0, and then branch-switch from that point.
+
+Note: The final graph may incorrectly mark the stability of the bifurcation diagram before/after the branch point. This seems to be because the set of points is not sampled finely enough in that region. In theory, decreasing the `DS` parameter should have solved it, but it doesn't seem to help. In practice, using a smaller `DSMAX` (maximum step size) helps, but comes at the cost of longer computation (since all step sizes need to be reduced).
 """
 
 from pycobi import ODESystem
 import matplotlib.pyplot as plt
+from matplotlib.collections import LineCollection
+import numpy as np
 
 from dumb_dir_listing import AUTO_DIR
 from pathlib import Path
@@ -44,11 +48,11 @@ ode = ODESystem.from_yaml(
 # Step 2: Optional check of the initial branch
 # ============================================================
 
-ode.plot_continuation("t", "duff/PitchforkOperator/x", cont=0)
-plt.xlabel("t")
-plt.ylabel("x")
-plt.title("Initial integration: x stays on the trivial equilibrium")
-plt.show()
+# ode.plot_continuation("t", "duff/PitchforkOperator/x", cont=0)
+# plt.xlabel("t")
+# plt.ylabel("x")
+# plt.title("Initial integration: x stays on the trivial equilibrium")
+# plt.show()
 
 
 # ============================================================
@@ -63,8 +67,8 @@ alpha_sols, alpha_cont = ode.run(
     # ICP: the "free" parameter AUTO varies along the branch — here, r.
     ICP="duff/PitchforkOperator/r",
     # RL0, RL1: lower and upper bounds on the free parameter r.
-    RL0=-3.0,
-    RL1=3.0,
+    RL0=-1.0,
+    RL1=1.0,
     # IPS=1: steady-state (equilibrium) continuation.
     #   Other values select periodic orbit continuation, time integration, etc.
     IPS=1,
@@ -78,9 +82,9 @@ alpha_sols, alpha_cont = ode.run(
     # DS: initial step size in pseudo-arclength along the branch.
     # DSMIN, DSMAX: bounds on the adaptive step size.
     # Small DS here helps AUTO resolve the branch point near r = 0 accurately.
-    DS=1e-3,
+    DS=1e-6,
     DSMIN=1e-9,
-    DSMAX=2e-2,
+    DSMAX=1e-3,
     # UZR: user-defined "label" points — AUTO will mark and save a solution
     #   whenever the free parameter passes through these values.
     #   Here we mark r = 0 so we can verify the branch point location.
@@ -95,20 +99,76 @@ alpha_sols, alpha_cont = ode.run(
 # Step 4: Plot the trivial branch
 # ============================================================
 
-fig, ax = plt.subplots()
+# fig, ax = plt.subplots()
+# ode.plot_continuation(
+#     "duff/PitchforkOperator/r",
+#     "duff/PitchforkOperator/x",
+#     cont="alpha_trivial",
+#     ax=ax,
+# )
+# ax.set_xlabel("r")
+# ax.set_ylabel("x")
+# ax.set_title("Pitchfork: trivial branch before branch switching")
+# plt.show()
 
-ode.plot_continuation(
-    "duff/PitchforkOperator/r",
-    "duff/PitchforkOperator/x",
-    cont="alpha_trivial",
-    ax=ax,
-)
 
-ax.set_xlabel("r")
-ax.set_ylabel("x")
-ax.set_title("Pitchfork: trivial branch before branch switching")
-plt.show()
+def manual_plot():
+    """
+    Reproduces what plot_continuation does under the hood, at least for this case. Can be used as sample code to figure out how to pull out the underlying data.
+    """
+    # ==================
+    fig, ax = plt.subplots()
+    results, vmap = ode.extract(
+        [
+            "duff/PitchforkOperator/r",
+            "duff/PitchforkOperator/x",
+            "stability",
+            "bifurcation",
+        ],
+        cont="alpha_trivial",
+    )
+    x_key = vmap["duff/PitchforkOperator/r"]
+    y_key = vmap["duff/PitchforkOperator/x"]
 
+    x_data = results[x_key].values
+    y_data = results[y_key].values
+    stability = results["stability"].values
+
+    # reshape to column vectors for hstack
+    x_col = x_data.reshape(-1, 1)
+    y_col = y_data.reshape(-1, 1)
+    xy = np.hstack([x_col, y_col])
+
+    # split into contiguous stable/unstable segments
+    stability_int = np.asarray(stability, dtype=int)
+    changes = np.diff(stability_int)
+    idx_changes = np.append(np.where(changes != 0)[0] + 1, len(stability_int))
+
+    lines, styles = [], []
+    idx_old = 1
+    for idx in idx_changes:
+        lines.append(xy[idx_old - 1 : idx, :])
+        styles.append("solid" if stability_int[idx_old] else "dotted")
+        idx_old = idx
+
+    line_col = LineCollection(
+        segments=lines,
+        linestyles=styles,
+        colors="k",
+    )
+    ax.add_collection(line_col)
+    ax.autoscale()
+    ax.set_xlabel("r")
+    ax.set_ylabel("x")
+    ax.set_title("Pitchfork: Manually plotted")
+
+    # Plot markers at actual computed points
+    ax.scatter(np.squeeze(x_col), np.squeeze(y_col), marker="o", color="black")
+    # plt.show()
+
+
+# manual_plot()
+# exit()
 
 # ============================================================
 # Step 5: Branch-switch from BP1
@@ -129,17 +189,17 @@ branch_sols, branch_cont = ode.run(
     name="alpha_branch",
     bidirectional=True,
     ICP="duff/PitchforkOperator/r",
-    RL0=-3.0,
-    RL1=3.0,
+    RL0=-1.0,
+    RL1=1.0,
     IPS=1,
     # ISW=-1: branch-switch. Instead of continuing along the branch that
     #   contains BP1, AUTO jumps onto the bifurcating branch at that point.
     ISW=-1,
     ISP=2,
     NMX=20000,
-    DS=1e-3,
+    DS=1e-5,
     DSMIN=1e-9,
-    DSMAX=2e-2,
+    DSMAX=2e-4,
     UZR={"duff/PitchforkOperator/r": -1.0},
     STOP={},
 )
@@ -149,27 +209,24 @@ branch_sols, branch_cont = ode.run(
 # Step 6: Plot both branches together
 # ============================================================
 
-fig, ax = plt.subplots()
-
-ode.plot_continuation(
-    "duff/PitchforkOperator/r",
-    "duff/PitchforkOperator/x",
-    cont="alpha_trivial",
-    ax=ax,
-)
-
-ode.plot_continuation(
-    "duff/PitchforkOperator/r",
-    "duff/PitchforkOperator/x",
-    cont="alpha_branch",
-    ax=ax,
-    ignore=["UZ"],
-)
-
-ax.set_xlabel("r")
-ax.set_ylabel("x")
-ax.set_title("Pitchfork: AUTO-style branch switching from BP1")
-plt.show()
+# fig, ax = plt.subplots()
+# ode.plot_continuation(
+#     "duff/PitchforkOperator/r",
+#     "duff/PitchforkOperator/x",
+#     cont="alpha_trivial",
+#     ax=ax,
+# )
+# ode.plot_continuation(
+#     "duff/PitchforkOperator/r",
+#     "duff/PitchforkOperator/x",
+#     cont="alpha_branch",
+#     ax=ax,
+#     ignore=["UZ"],
+# )
+# ax.set_xlabel("r")
+# ax.set_ylabel("x")
+# ax.set_title("Pitchfork: AUTO-style branch switching from BP1")
+# plt.show()
 
 
 # ============================================================
@@ -188,7 +245,7 @@ branch_sols_2, branch_cont_2 = ode.run(
     name="alpha_branch_opposite",
     bidirectional=True,
     ICP="duff/PitchforkOperator/r",
-    RL0=-3.0,
+    RL0=-1.0,
     RL1=1.0,
     IPS=1,
     ISW=-1,
@@ -196,9 +253,9 @@ branch_sols_2, branch_cont_2 = ode.run(
     NMX=8000,
     # DS is negative here: this is how we ask AUTO to try stepping in the
     # opposite initial direction, which typically gives the mirrored branch.
-    DS=-1e-3,
+    DS=-1e-5,
     DSMIN=1e-9,
-    DSMAX=2e-2,
+    DSMAX=2e-4,
     UZR={"duff/PitchforkOperator/r": -1.0},
     STOP={},
 )
