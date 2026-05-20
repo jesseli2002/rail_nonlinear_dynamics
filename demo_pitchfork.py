@@ -23,7 +23,7 @@ from pathlib import Path
 PROJECT_DIR = Path(__file__).parent.resolve()
 
 working_dir = PROJECT_DIR / "working_dir"
-yaml_path = str(PROJECT_DIR) + "/basic_pitchfork/PitchforkCircuit"
+yaml_path = str(PROJECT_DIR) + "/demo_pitchfork/PitchforkCircuit"
 
 ode = ODESystem.from_yaml(
     str(yaml_path),
