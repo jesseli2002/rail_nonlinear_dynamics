@@ -38,9 +38,9 @@ ode = ODESystem.from_yaml(
         "duff/PitchforkOperator/r": 1.0,
     },
     # NMX: maximum number of continuation steps for the initial integration.
-    # NPR: save a solution point every NPR steps (controls output density).
-    NMX=2000,
-    NPR=100,
+    NMX=200,
+    # NPR: save a solution point every NPR steps (controls output density). Note: Setting this too high (e.g. 100) mean lead to poor resolution in the resulting plots, but setting it too low can cause problems because fort.7 parsing breaks if more than 9999 points are used (LAB field runs out of space)
+    NPR=10,
 )
 
 

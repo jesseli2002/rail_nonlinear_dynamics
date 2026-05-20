@@ -25,7 +25,7 @@ template = from_yaml(str(PROJECT_DIR / "slip_coupled_oscillator") + "/SCO")
 
 sco = ODESystem.from_template(
     template,
-    working_dir=str(PROJECT_DIR),
+    working_dir=str(PROJECT_DIR / "working_dir"),
     auto_dir=str(AUTO_DIR),
     init_cont=False,
 )
