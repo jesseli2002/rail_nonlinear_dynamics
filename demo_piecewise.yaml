@@ -1,0 +1,17 @@
+PitchforkOperator:
+  base: OperatorTemplate
+  equations:
+    - "x' = r + max(x**3, -x**3)"
+  variables:
+    x: variable(1.0)
+    r: -1.0
+
+PitchforkNode:
+  base: NodeTemplate
+  operators:
+    - PitchforkOperator
+
+PitchforkCircuit:
+  base: CircuitTemplate
+  nodes:
+    duff: PitchforkNode
