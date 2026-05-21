@@ -1,4 +1,5 @@
-# slip_coupled_oscillator.yaml
+# [S]lip [C]oupled [O]scillator
+# Simplified equations: No damping or flange forces
 
 SCO:
   base: CircuitTemplate

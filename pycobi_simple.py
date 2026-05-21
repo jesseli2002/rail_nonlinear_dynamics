@@ -22,7 +22,7 @@ os.chdir(PROJECT_DIR)
 # -----------------------------
 # PyRates / PyCoBi setup
 # -----------------------------
-template = from_yaml(str(PROJECT_DIR / "slip_coupled_oscillator") + "/SCO")
+template = from_yaml(str(PROJECT_DIR / "sco_simple") + "/SCO")
 
 sco = ODESystem.from_template(
     template,
