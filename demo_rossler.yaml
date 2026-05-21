@@ -1,0 +1,24 @@
+RosslerOperator:
+  base: OperatorTemplate
+  equations:
+    - "d/dt * p = -q - r"
+    - "d/dt * q = p + a*q"
+    - "d/dt * r = b + r * (p - c)"
+
+  variables:
+    p: variable(0.0)
+    q: variable(-6.0)
+    r: variable(0.1)
+    a: 0.07
+    b: 2.0
+    c: 4.0
+
+RosslerNode:
+  base: NodeTemplate
+  operators:
+    - RosslerOperator
+
+RosslerCircuit:
+  base: CircuitTemplate
+  nodes:
+    ros: RosslerNode

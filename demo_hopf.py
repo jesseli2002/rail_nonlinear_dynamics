@@ -78,6 +78,16 @@ eq_sols, eq_cont = ode.run(
 )
 
 
+fig, ax = plt.subplots()
+ode.plot_continuation(
+    "hopf/HopfOperator/mu",
+    "hopf/HopfOperator/a",
+    cont="eq_branch",
+    ax=ax,
+)
+plt.show()
+
+
 # ============================================================
 # Step 3: Branch-switch from HB1 onto the limit cycle branch
 # ============================================================
