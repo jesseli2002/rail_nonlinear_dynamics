@@ -1,0 +1,19 @@
+HopfOperator:
+  base: OperatorTemplate
+  equations:
+    - "d/dt * a = mu*a - b - a*(a**2 + b**2)"
+    - "d/dt * b = a + mu*b - b*(a**2 + b**2)"
+  variables:
+    a: variable(0.1)
+    b: variable(0.0)
+    mu: -0.5
+
+HopfNode:
+  base: NodeTemplate
+  operators:
+    - HopfOperator
+
+HopfCircuit:
+  base: CircuitTemplate
+  nodes:
+    hopf: HopfNode
