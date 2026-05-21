@@ -17,30 +17,31 @@ SCO_op:
 
   equations:
     - "x' = x_dot"
-    - "x_dot' = -A * sat * u / (v * rho) - x"
+    - "x_dot' = -A *  xi_x / u * F_r_star - x"
     - "phi' = phi_dot"
-    - "phi_dot' = -B * sat * w / (v * rho)"
+    - "phi_dot' = -B * xi_y / u * F_r_star"
 
-    - "u = -phi*v + x_dot"
-    - "w = lam*v*x + phi_dot"
-    - "rho = sqrt(u^2 + w^2 + eps)"
-    - "g = rho - rho^2/3 + rho^3/27"
-    - "sat = min(g, 1.0)"
+    - "xi_x = x_dot - r * v * phi"
+    - "xi_y = phi_dot + Lam * v * x"
+    - "u = sqrt(xi_x^2 + xi_y^2 + eps)"
+    - "g = u - u^2/3 + u^3/27"
+    - "F_r_star = min(g, 1.0)"
 
   variables:
     x: output(0.01)
     x_dot: variable(0.0)
-    phi: variable(0.01)
+    phi: variable(0.00)
     phi_dot: variable(0.0)
 
+    xi_x: variable(0.0)
+    xi_y: variable(0.00031705)
     u: variable(0.0)
-    w: variable(0.0)
-    rho: variable(1.0)
     g: variable(0.0)
-    sat: variable(0.0)
+    F_r_star: variable(0.0)
 
-    A: 1.0
-    B: 1.0
-    lam: 1.0
-    v: 1.0
+    r: 2.599
+    A: 3.969
+    B: 2.76
+    Lam: 0.06341
+    v: 0.5
     eps: 1.0e-12
