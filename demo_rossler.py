@@ -52,6 +52,7 @@ q_eq = -p_eq / A0
 r_eq = p_eq / A0
 print(f"Starting equilibrium: p={p_eq:.4f}, q={q_eq:.4f}, r={r_eq:.4f}")
 
+MAX_A = 0.42  # don't bother searching past this, it's chaos already
 ode = ODESystem.from_yaml(
     str(yaml_path),
     auto_dir=AUTO_DIR,
@@ -65,7 +66,7 @@ ode = ODESystem.from_yaml(
         "ros/RosslerOperator/c": C,
     },
     NMX=2000,
-    NPR=10,
+    NPR=5,
 )
 
 print("\033[32m ======== STARTING STEP 2============= \033[0m")
@@ -81,7 +82,7 @@ eq_sols, eq_cont = ode.run(
     bidirectional=True,
     ICP="ros/RosslerOperator/a",
     RL0=0.0,
-    RL1=0.5,
+    RL1=MAX_A,
     IPS=1,
     ISP=2,
     ISW=1,
@@ -93,6 +94,7 @@ eq_sols, eq_cont = ode.run(
 )
 
 
+print("\033[32m ======== STARTING STEP 3============= \033[0m")
 # ============================================================
 # Step 3: Period-1 limit cycle branch from HB1
 # ============================================================
@@ -104,7 +106,7 @@ p1_sols, p1_cont = ode.run(
     bidirectional=False,
     ICP=["ros/RosslerOperator/a", 11],  # 11 = period T
     RL0=0.1,
-    RL1=0.45,
+    RL1=MAX_A,
     IPS=2,
     ISP=2,
     ISW=-1,
@@ -117,19 +119,18 @@ p1_sols, p1_cont = ode.run(
     STOP={},
 )
 
-
 # ============================================================
 # Step 4: Period-2 branch from PD1
 # ============================================================
 
-p2_sols, p2_cont = ode.run(
+p2_sols_0, p2_cont_0 = ode.run(
     origin=p1_cont,
     starting_point="PD1",
-    name="period2",
-    bidirectional=False,
+    name="period2_0",
+    bidirectional=True,
     ICP=["ros/RosslerOperator/a", 11],
     RL0=0.1,
-    RL1=0.45,
+    RL1=MAX_A,
     IPS=2,
     ISP=2,
     ISW=-1,
@@ -143,29 +144,50 @@ p2_sols, p2_cont = ode.run(
 )
 
 
-# ============================================================
-# Step 5: Period-4 branch from PD1 on period-2 branch
-# ============================================================
-
-p4_sols, p4_cont = ode.run(
-    origin=p2_cont,
+p2_sols_1, p2_cont_1 = ode.run(
+    origin=p1_cont,
     starting_point="PD1",
-    name="period4",
-    bidirectional=False,
+    name="period2_1",
+    bidirectional=True,
     ICP=["ros/RosslerOperator/a", 11],
     RL0=0.1,
-    RL1=0.45,
+    RL1=MAX_A,
     IPS=2,
     ISP=2,
     ISW=-1,
     NMX=8000,
-    DS=5e-4,
-    DSMIN=1e-8,
-    DSMAX=1e-3,
-    NTST=160,
+    DS=-1e-3,
+    DSMIN=1e-7,
+    DSMAX=5e-3,
+    NTST=80,
     NCOL=4,
     STOP={},
 )
+
+
+# # ============================================================
+# # Step 5: Period-4 branch from PD1 on period-2 branch
+# # ============================================================
+
+# p4_sols, p4_cont = ode.run(
+#     origin=p2_cont,
+#     starting_point="PD1",
+#     name="period4",
+#     bidirectional=True,
+#     ICP=["ros/RosslerOperator/a", 11],
+#     RL0=0.1,
+#     RL1=MAX_A,
+#     IPS=2,
+#     ISP=2,
+#     ISW=-1,
+#     NMX=8000,
+#     DS=5e-4,
+#     DSMIN=1e-8,
+#     DSMAX=1e-3,
+#     NTST=160,
+#     NCOL=4,
+#     STOP={},
+# )
 
 
 # ============================================================
@@ -181,7 +203,8 @@ ode.plot_continuation(
     ax=ax,
 )
 
-for name in ["period1", "period2", "period4"]:
+# for name in ["period1", "period2", "period4"]:
+for name in ["period1", "period2_0", "period2_1"]:
     ode.plot_continuation(
         "ros/RosslerOperator/a",
         "ros/RosslerOperator/p",

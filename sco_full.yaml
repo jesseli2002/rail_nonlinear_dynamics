@@ -1,5 +1,5 @@
 # [S]lip [C]oupled [O]scillator
-# Simplified equations: No damping or flange forces
+# Includes damping, but not the flange force. Idea is that we can use this to efficiently find the Hopf bifurcation point for different parameters
 
 SCO:
   base: CircuitTemplate
@@ -18,35 +18,37 @@ SCO_op:
 
   equations:
     - "x' = x_dot"
-    - "x_dot' =  -C1 * x_dot - x - A * xi_x / u * F_r_star - "
+    - "x_dot' =  -C1 * x_dot - x - A * xi_x * (F_r_star / u)"
     - "phi' = phi_dot"
-    - "phi_dot' = -C2 * phi_dot - K2 * phi - B * xi_y / u * F_r_star"
+    - "phi_dot' = -C2 * phi_dot - K2 * phi - B * xi_y * (F_r_star / u)"
 
     - "xi_x = x_dot - r * v * phi"
-    - "xi_y = phi_dot + Lam * v * x"
-    - "u = sqrt(xi_x^2 + xi_y^2 + eps)"
-    - "g = u - u^2/3 + u^3/27"
+    - "xi_y = phi_dot + r * Lam * v * x"
+    - "u = sqrt(xi_x**2 + xi_y**2) + eps"
+    - "g = u - u**2/3 + u**3/27"
     - "F_r_star = min(g, 1.0)"
 
   variables:
     x: output(0.01)
     x_dot: variable(0.0)
-    phi: variable(0.00)
+    phi: variable(0.0)
     phi_dot: variable(0.0)
 
     xi_x: variable(0.0)
-    xi_y: variable(0.00031705)
+    xi_y: variable(0.08238173583592676)
     u: variable(0.0)
     g: variable(0.0)
     F_r_star: variable(0.0)
 
-    r: 2.599
-    A: 3.969
-    B: 2.76
-    Lam: 0.06341
+    r: 2.598508
+    A: 3.969485
+    B: 2.7603328
+    Lam: 0.063406952
+    delta: 0.065850978
+
     v: 0.5
     eps: 1.0e-12
 
-    C1: 0
-    C2: 0
-    K2: 0
+    C1: 0.8190986766456345
+    C2: 0.0
+    K2: 0.0
